@@ -11,7 +11,6 @@
     "'layers' (optional): while a layer's 'shift' button is held, the other buttons send that layer's keys.",
     "A shift button sends nothing itself. The layer is fixed when a button goes down, so releasing the",
     "shift button first does not change a key that is still held. Two shift buttons together: nothing.",
-    "The stock-based firmware (build.py) uses only the first key map's base buttons, one modifier each.",
     "csp: Clip Studio Paint factory shortcuts, so nothing has to be set up in CSP except X: CSP has no",
     "factory shortcut for View > Rotate/Invert > Flip Horizontal, so F is assigned to it once.",
     "reader: page turning with the arrow keys; L/R send Page Up/Down for apps that want those.",

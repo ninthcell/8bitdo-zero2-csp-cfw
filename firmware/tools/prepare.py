@@ -7,8 +7,8 @@ firmware 1.08 for the Yichip hardware (USB PID 0x9018) at firmware/official/zero
   python -I tools/prepare.py
 
 It checks the file and writes:
-  official/zero2_v108.s1.plain.bin   decrypted application image (base 0x01018000), for build.py
-                                     and the analysis tools
+  official/zero2_v108.s1.plain.bin   decrypted application image (base 0x01018000), for the
+                                     analysis tools
   zigfw/src/blobs/bt_patch.bin       BT core patch + configuration records, loaded by the Zig
                                      firmware (stock loader 0x010233b8 is called with 0x01025a6e)
   zigfw/src/blobs/sdp_keyboard.bin   keyboard-mode SDP record (stock 0x01028f07, 508 bytes)

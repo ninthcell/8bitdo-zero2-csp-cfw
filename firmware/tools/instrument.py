@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Splice the IPC logger (zigfw: `zig build iplog`) into a stock-based 1.08 image.
+"""Splice the IPC logger (zigfw: `zig build iplog`) into the official 1.08 image (analysis aid).
 
-  python -I tools/instrument.py [out/zero2_v108_csp.dat] [-o out/zero2_csp_iplog.dat]
+  python -I tools/instrument.py [official/zero2_v108.dat] [-o out/zero2_iplog.dat]
+  python -I flash.py flash out/zero2_iplog.dat --custom
 
 The logger is appended at 0x01029E00 and four BL call sites are redirected to its jump table.
 Every call site is checked against the expected original target before it is patched.
@@ -46,9 +47,9 @@ def bl_encode(at, target):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("dat", nargs="?", default=os.path.join(FW, "out", "zero2_v108_csp.dat"))
+    ap.add_argument("dat", nargs="?", default=os.path.join(FW, "official", "zero2_v108.dat"))
     ap.add_argument("--hooks", default=os.path.join(FW, "zigfw", "zig-out", "bin", "iplog.bin"))
-    ap.add_argument("-o", "--out", default=os.path.join(FW, "out", "zero2_csp_iplog.dat"))
+    ap.add_argument("-o", "--out", default=os.path.join(FW, "out", "zero2_iplog.dat"))
     a = ap.parse_args()
 
     raw = open(a.dat, "rb").read()

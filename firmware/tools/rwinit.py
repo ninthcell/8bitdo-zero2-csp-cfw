@@ -7,16 +7,15 @@ import os
 import struct
 import sys
 
-FW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, FW)
-import build  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stockfw  # noqa: E402
 
 
 def main():
     plain = open(sys.argv[1], "rb").read()
     addr, size = int(sys.argv[2], 0), int(sys.argv[3], 0)
-    src, dst, rwsize, _ = struct.unpack_from("<4I", plain, build.SCATTER - build.BASE)
-    rw, _ = build.decompress(plain, src - build.BASE, rwsize)
+    src, dst, rwsize, _ = struct.unpack_from("<4I", plain, stockfw.SCATTER - stockfw.BASE)
+    rw, _ = stockfw.decompress(plain, src - stockfw.BASE, rwsize)
     for a in range(addr, addr + size, 16):
         o = a - dst
         chunk = rw[o:o + 16]

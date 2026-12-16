@@ -21,12 +21,61 @@ flash (zigfw/src/keymaps.zig). Layout (SIZE = 213 bytes):
 
 Button ids: START 0, SELECT 3, X 4, Y 5, RIGHT 6, LEFT 7, DOWN 8, UP 9, L 10, R 11, B 12, A 13.
 """
+import json
 import os
-import sys
 
 FW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, FW)
-import build  # noqa: E402
+
+MODS = {"CTRL": 0xE0, "SHIFT": 0xE1, "ALT": 0xE2, "GUI": 0xE3,
+        "RCTRL": 0xE4, "RSHIFT": 0xE5, "RALT": 0xE6, "RGUI": 0xE7}
+NAMED = {
+    "ENTER": 0x28, "ESC": 0x29, "BACKSPACE": 0x2A, "TAB": 0x2B, "SPACE": 0x2C, "MINUS": 0x2D,
+    "EQUAL": 0x2E, "LBRACKET": 0x2F, "RBRACKET": 0x30, "BACKSLASH": 0x31, "SEMICOLON": 0x33,
+    "QUOTE": 0x34, "GRAVE": 0x35, "COMMA": 0x36, "PERIOD": 0x37, "SLASH": 0x38,
+    "HOME": 0x4A, "PAGE_UP": 0x4B, "DELETE": 0x4C, "END": 0x4D, "PAGE_DOWN": 0x4E,
+    "RIGHT": 0x4F, "LEFT": 0x50, "DOWN": 0x51, "UP": 0x52,
+    "MUTE": 0x7F, "VOLUME_UP": 0x80, "VOLUME_DOWN": 0x81,
+    "KP_SLASH": 0x54, "KP_STAR": 0x55, "KP_MINUS": 0x56, "KP_PLUS": 0x57, "KP_ENTER": 0x58,
+    "KP_PERIOD": 0x63,
+}
+
+
+def usage(name):
+    """HID keyboard usage of a key name from keymap.json."""
+    n = str(name).strip().upper()
+    if n in MODS:
+        return MODS[n]
+    if n in NAMED:
+        return NAMED[n]
+    if len(n) == 1 and "A" <= n <= "Z":
+        return 0x04 + ord(n) - ord("A")
+    if len(n) == 1 and "1" <= n <= "9":
+        return 0x1E + ord(n) - ord("1")
+    if n == "0":
+        return 0x27
+    if n.startswith("KP_") and len(n) == 4 and n[3].isdigit():
+        return 0x62 if n[3] == "0" else 0x59 + int(n[3]) - 1
+    if n.startswith("F") and n[1:].isdigit() and 1 <= int(n[1:]) <= 12:
+        return 0x3A + int(n[1:]) - 1
+    if n.startswith("0X"):
+        return int(n, 16)
+    raise ValueError(f"unknown key name: {name}")
+
+
+def keys_for(button, spec):
+    """Usages of a button: modifiers (any number) plus 1-4 keys."""
+    codes = [usage(k) for k in spec["keys"]]
+    keys = [c for c in codes if not 0xE0 <= c <= 0xE7]
+    if not codes or len(keys) > 4:
+        raise ValueError(f"{button}: 1-4 keys allowed")
+    if any(c == 0 or c > 0xE7 for c in codes):
+        raise ValueError(f"{button}: unsupported usage(s) {[hex(c) for c in codes]}")
+    return codes
+
+
+def load_keymaps(path):
+    """keymap.json -> list of key maps ({name, label, boot, led, buttons, layers})."""
+    return json.load(open(path, encoding="utf-8"))["keymaps"]
 
 ORDER = ["START", "SELECT", "X", "Y", "RIGHT", "LEFT", "DOWN", "UP", "L", "R", "B", "A"]
 BUTTON_ID = {"START": 0, "SELECT": 3, "X": 4, "Y": 5, "RIGHT": 6, "LEFT": 7, "DOWN": 8, "UP": 9,
@@ -41,7 +90,7 @@ def entries(where, buttons):
     for name in ORDER:
         mod, keys = 0, []
         if name in buttons:
-            for c in build.keys_for(f"{where}.{name}", buttons[name], one_modifier=False):
+            for c in keys_for(f"{where}.{name}", buttons[name]):
                 if 0xE0 <= c <= 0xE7:
                     mod |= 1 << (c - 0xE0)
                 elif c:
@@ -81,7 +130,7 @@ def record(km):
 
 
 def main():
-    kms = build.load_keymaps(os.path.join(FW, "keymap.json"))
+    kms = load_keymaps(os.path.join(FW, "keymap.json"))
     if not 1 <= len(kms) <= MAX_KEYMAPS:
         raise SystemExit(f"1 to {MAX_KEYMAPS} key maps")
     boots = [km["boot"] for km in kms]

@@ -17,7 +17,7 @@ blinks, then plug the cable in.
 Usage (run with the project venv):
   python -I flash.py probe                     check the bootloader and the pad's PID
   python -I flash.py backup [file]             read the app area (default: backup/flash_<time>.bin)
-  python -I flash.py flash out/zero2_v108_csp.dat
+  python -I flash.py flash out/zigfw.dat --custom
   python -I flash.py restore                   write the official 1.08 firmware back
   python -I flash.py reset                     leave the bootloader and start the firmware
 """

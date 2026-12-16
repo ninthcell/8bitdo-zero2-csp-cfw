@@ -1,25 +1,13 @@
 # Zero 2 firmware
 
 Target: the 8BitDo Zero 2 with **Yichip YC3121 hardware (USB PID `0x9018`)**.
-This folder holds two firmwares. Both take their button mapping from `keymap.json` (the stock-based one uses only the first key map).
+The firmware in `zigfw/` replaces 8BitDo's application (flash `0x01018000`); the bootloader stays as it is, so the official firmware can always be put back with `.\firmware\update.ps1 -Restore`. Button mappings come from `keymap.json`.
 
-| | Zig firmware (`zigfw/`) | Stock-based (`build.py`) |
-|---|---|---|
-| What it is | Remote-only firmware written from scratch | Official 1.08 with the keyboard mode's key table replaced |
-| Install | `.\firmware\zig-update.ps1` | `.\firmware\update.ps1` |
-| Modes | Keyboard only, several key maps (picked by the button held at power-on) | As official (keyboard mode is R+START) |
-| Pairing a new device | SELECT held 3 s | SELECT held 3 s |
-| Modifiers | Any combination | One per button |
+## First: the official firmware file
 
-To go back to the official firmware, run `.\firmware\update.ps1 -Restore`.
+8BitDo's firmware is not included in this repository. The build needs your own copy of the official **Zero 2 firmware 1.08** (Yichip hardware, USB PID `0x9018`) at `firmware/official/zero2_v108.dat`, for example from 8BitDo's Firmware Updater. `tools/prepare.py` checks it by SHA-256 and derives the decrypted image and the two Bluetooth blobs the firmware embeds; `update.ps1` runs it on its own (details in [official/README.md](official/README.md)).
 
-### First: the official firmware file
-
-8BitDo's firmware is not included in this repository. Both firmwares need your own copy of the official **Zero 2 firmware 1.08** (Yichip hardware, USB PID `0x9018`) at `firmware/official/zero2_v108.dat`, for example from 8BitDo's Firmware Updater. `tools/prepare.py` checks it by SHA-256 and derives the decrypted image and the two Bluetooth blobs the Zig firmware embeds; the install scripts run it on their own (details in [official/README.md](official/README.md)).
-
-## Zig firmware
-
-### Behaviour
+## Behaviour
 | Action | Result |
 |---|---|
 | START | Switch on. Reconnects to the stored host |
@@ -35,11 +23,11 @@ To go back to the official firmware, run `.\firmware\update.ps1 -Restore`.
 While connecting, the LED blinks briefly in the key map's colour (CSP green, e-book blue) and goes off once connected. The key map button held at power-on sends nothing until it is released. The key map number is stored in the same flash page as the pairing (`0x0107E000` + 140); if the official firmware rewrites that page it falls back to the default (CSP). Without a stored pairing the pad starts in pairing mode. When switching off, red blinks three times.
 Ten fast red blinks mean a CPU fault (the pad then enters update mode).
 
-### Installing and updating
+## Installing and updating
 1. Put the pad into update mode.
-   - Zig firmware running: hold SELECT+START for a second, then plug in USB.
+   - This firmware running: hold SELECT+START for a second, then plug in USB.
    - Otherwise: with USB unplugged and the pad off, hold L+R and press START until the LED blinks, then plug in USB.
-2. Run `.\firmware\zig-update.ps1`. The script:
+2. Run `.\firmware\update.ps1`. The script:
    1. checks the official firmware file and derives the Bluetooth blobs (`tools/prepare.py`),
    2. waits for the bootloader,
    3. generates the key tables from `keymap.json`,
@@ -49,16 +37,16 @@ Ten fast red blinks mean a CPU fault (the pad then enters update mode).
 
 Requires Zig 0.17 and Python (`requirements.txt`; the analysis tools need `requirements-dev.txt`).
 
-### Pairing a new device
+## Pairing a new device
 1. With the pad on, hold SELECT alone for 3 seconds. A fast blink means pairing mode.
 2. Find "8BitDo Zero 2 gamepad" in the new device's Bluetooth settings and connect.
 3. About a second after connecting, the pairing is stored in the pad's settings flash. If storing fails, red lights up for a second.
 
 - Only one host is remembered. Pairing a new one forgets the previous one.
 - In pairing mode the pad switches off if nothing connects within about 60 seconds.
-- Location and format are the same as the official firmware's keyboard mode (`0x0107E000` record 4, `0x0107F000`). The pairing therefore survives firmware updates and is shared with the stock-based firmware's keyboard mode.
+- Location and format are the same as the official firmware's keyboard mode (`0x0107E000` record 4, `0x0107F000`). The pairing therefore survives firmware updates and is shared with the official firmware's keyboard mode.
 
-### Power
+## Power
 No measuring equipment was used: only changes that save power in principle were applied. The effect on battery life was not measured.
 
 | Item | What | Checked |
@@ -81,7 +69,7 @@ Tried and dropped:
 
 Not tried: setting the sniff interval from the pad, power saving inside the BT core.
 
-### App link (Bluetooth LE)
+## App link (Bluetooth LE)
 Next to the keyboard link (classic Bluetooth), the BT core serves a GATT service `FF10` over LE (characteristic `FF13`, write + notify). The app in `app/` uses this channel.
 
 - **Advertising**: off normally (as in the official firmware). Holding L+R for a second switches it on (two white blinks), doing it again switches it off (one white blink). It also switches off when no app has connected for 3 minutes and no button was pressed for a minute.
@@ -94,7 +82,7 @@ Next to the keyboard link (classic Bluetooth), the BT core serves a GATT service
 - **Key map storage**: slots 0–3 live in flash at `0x0107B000`, `0x0107A000`, `0x01079000` and `0x01078000`. Without a valid record in flash the built-in default (`keymap.json`) is used. A record carries a tag of the default it was edited from, so when the firmware's default changes the new default is used.
 - **LE address**: `E4:17:D8:E8:5E:A3` (the value the official firmware uses).
 
-### Source
+## Source
 | Path | Contents |
 |---|---|
 | `zigfw/src/main.zig` | All behaviour: power, charging mode, BT command sequence, reports from buttons, power options |
@@ -111,7 +99,7 @@ Next to the keyboard link (classic Bluetooth), the BT core serves a GATT service
 
 The BT core patch (`bt_patch.bin`) and the SDP record are taken unchanged from 8BitDo's official firmware; the chip's ROM Bluetooth stack needs these blobs. They are 8BitDo's work, so they are not distributed here: `tools/prepare.py` extracts them from your copy of the official firmware.
 
-### Debugging
+## Debugging
 - **Packet log**: BT packets are logged in RAM at `0x28000`. Enter update mode without switching off (SELECT+START) and read it:
 
   ```powershell
@@ -121,22 +109,18 @@ The BT core patch (`bt_patch.bin`) and the SDP record are taken unchanged from 8
 - **Sleep statistics**: `0x29F00` (ticks, wake-ups). Read with `tools\peek.py 0x29F00 0x20`.
 - **Fault frame**: `0x29F40`.
 
-## Stock-based firmware
-
-Edit `keymap.json` and run `.\firmware\update.ps1`. Only the key table of the official 1.08 keyboard mode changes.
-
 ## Files
 
 | Path | Contents |
 |---|---|
-| `keymap.json` | Button → key mapping (shared by both firmwares) |
-| `zig-update.ps1`, `update.ps1` | Build + install |
-| `build.py` | Decrypt the official .dat → patch the key table → recompress → re-encrypt |
+| `keymap.json` | Built-in key maps (button → keys) |
+| `update.ps1` | Build + install; `-Restore` puts the official firmware back |
+| `zigfw/` | The firmware (Zig); see Source above |
 | `pack.py` | Wrap an application binary into a .dat (yichip cipher) |
 | `flash.py` | Write over the USB bootloader: `probe`, `backup`, `flash <dat> [--custom]`, `restore`, `reset` |
 | `official/` | Place for your copy of the official firmware 1.08 and the decrypted image derived from it (not in the repository, see `official/README.md`) |
 | `vendor/cryptdo8.py` | 8BitDo firmware cipher (MIT, github.com/aeromodes/8cryptdo) |
-| `tools/` | `prepare.py` (derive files from the official firmware), analysis and recovery tools (`docs/re-notes.md`, section 6). `dump_rom.py` reads the chip ROM into `out/rom.bin` |
+| `tools/` | `prepare.py` (derive files from the official firmware), `gen_keymap.py` (key map records from `keymap.json`), analysis and recovery tools (`docs/re-notes.md`, section 6). `dump_rom.py` reads the chip ROM into `out/rom.bin` |
 | `docs/re-notes.md` | Notes on the chip, board wiring, bootloader and Bluetooth protocol |
 
 Not in the repository (`.gitignore`): `official/` and `zigfw/src/blobs/` (8BitDo's firmware and files derived from it), `out/` (generated images and dumps, including the chip ROM), `backup/` (flash dumps of this pad, including the pre-modification app area) and `docs/logs/` (packet captures containing link keys).

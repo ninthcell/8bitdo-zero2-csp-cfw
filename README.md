@@ -1,7 +1,53 @@
-# 8BitDo Zero 2 → Bluetooth remote (Android)
+# 8BitDo Zero 2 → one-hand shortcut remote (Android)
 
-Custom firmware (written in Zig) for the 8BitDo Zero 2 that turns it into a **Bluetooth keyboard that sends shortcuts** as soon as it is switched on.
-It has two key maps; the button held while switching on picks one.
+## The problem
+
+Drawing in Clip Studio Paint (CSP) on an Android tablet keeps the pen in one hand, but a lot of the work is shortcuts: undo, eyedropper, straight lines, brush size, zoom, layers. The usual ways to get them all get in the way:
+
+- **A keyboard** is too big to keep on the lap or next to the tablet, and the hand has to look for the keys.
+- **On-screen buttons** cover part of the canvas and pull the pen away from the drawing.
+- **Holding actions** (eyedropper while a key is down, straight line while Shift is down) need a real modifier key that stays pressed.
+
+What is wanted is a small remote held in the other hand that sends CSP's own shortcuts, including the held ones, and needs no setup in CSP.
+
+## Why this project
+
+The 8BitDo Zero 2 is a tiny Bluetooth pad that fits in one hand, and its official firmware already has a keyboard mode. That mode is not usable as a CSP remote, though:
+
+- its keys are fixed by 8BitDo (letters meant for emulators), and nothing on the pad or in 8BitDo's apps changes them;
+- even with its key table patched (tried first), each button can send at most one modifier, there are no layers, and every change means reflashing from a PC;
+- it says nothing about its battery.
+
+So the firmware was rewritten from scratch in Zig for this one job. 8BitDo's bootloader stays untouched, so the official firmware can always be put back.
+
+What it does now:
+
+- **CSP shortcuts out of the box**, including held modifiers (eyedropper, straight line).
+- **Two layer keys** (L, R): 10 buttons × 3 layers = 30 functions in one hand.
+- **Several key maps**, picked by the button held at power-on: CSP and an e-book reader are built in.
+- **A companion Android app**: battery level and remaining time, and a key map editor that shows the pad and lists CSP functions by name, so buttons are changed on the tablet without a PC.
+- Pairing, reconnection, automatic power-off and power saving handled by the pad itself.
+
+## What you need
+
+- An 8BitDo Zero 2 with the **Yichip YC3121** hardware: in USB update mode it shows up as `2dc8:3208`, and its firmware is for USB PID `0x9018`.
+- Windows with PowerShell, [Zig 0.17](https://ziglang.org/) and Python 3.
+- Your own copy of the **official Zero 2 firmware 1.08** (8BitDo's firmware is not included here; see [firmware/official/README.md](firmware/official/README.md)).
+- For the app: a JDK 17, the Android SDK and an Android tablet connected with adb.
+
+## Installing
+
+1. Put `zero2_v108.dat` into `firmware/official/`.
+2. Put the pad into update mode: USB unplugged and the pad off, hold L+R and press START until the LED blinks, then plug in USB.
+   (Once this firmware runs: hold SELECT+START for a second instead, then plug in USB.)
+3. Run `.\firmware\update.ps1` in PowerShell. It checks the official firmware file, builds, installs and verifies.
+4. Unplug USB, press START, and pair: the first start goes straight into pairing mode. Connect "8BitDo Zero 2 gamepad" in the tablet's Bluetooth settings.
+
+`.\firmware\update.ps1 -Restore` puts the official firmware back.
+
+## Usage
+
+The pad has two key maps; the button held while switching on picks one.
 
 | Switch on with | Key map | LED while connecting |
 |---|---|---|
@@ -11,13 +57,12 @@ It has two key maps; the button held while switching on picks one.
 
 Keep A or B held until the LED lights up. Both key maps share the same pairing.
 
-## Usage
-
 | Action | Result |
 |---|---|
 | START | Switch on. Reconnects to the paired device (connected when the blinking stops) |
 | START held 2.5 s | Switch off (red blinks 3 times) |
 | SELECT held 3 s | Pairing mode (fast blink). Connect "8BitDo Zero 2 gamepad" in the new device's Bluetooth settings |
+| L + R held 1 s | App link on / off (see [Tablet app](#tablet-app-battery-key-map-editing)) |
 | No input for 2 hours | Switches off. START turns it on again |
 | USB connected | Charges. While off: red = charging, green = full |
 | SELECT + START held 1 s | Firmware update mode |
@@ -86,12 +131,12 @@ Holding L+R again for a second switches the app link off (one white blink). It a
 
 **In the app (no USB)**: tap a key map's name in the list to open the editor. A drawing of the pad shows what each button does; tap a button or its label to change it. Clip Studio Paint key maps are shown with CSP function names (undo, eraser, ...) instead of key combinations, and functions are picked from a list. Keys that are not in the list are entered with "직접 키 지정" (enter keys: modifiers plus up to two keys). The name, LED colour, power-on button and layer keys are edited here too. "패드에 저장" (save to pad) applies the key map immediately and stores it on the pad; "기본값으로" (restore default) goes back to the key map built into the firmware.
 
-**To change the firmware's defaults** (needs your own copy of the official firmware 1.08 at `firmware/official/zero2_v108.dat`, see [firmware/official/README.md](firmware/official/README.md)):
+**To change the firmware's defaults**:
 
 1. Edit `firmware/keymap.json`. Up to 4 key maps, each with up to 2 layer keys (`layers`).
 2. With the pad on, hold SELECT+START for a second and plug in USB.
-3. Run `.\firmware\zig-update.ps1` in PowerShell.
+3. Run `.\firmware\update.ps1` in PowerShell.
 
 Key maps edited in the app survive a firmware update. If `keymap.json` changes the default of that key map, though, the new default wins (whichever was changed last).
 
-How to go back to the official firmware, and how the firmware is built, is in [firmware/README.md](firmware/README.md).
+How the firmware works, power saving, the app protocol and debugging are described in [firmware/README.md](firmware/README.md); the reverse-engineering notes on the chip are in [firmware/docs/re-notes.md](firmware/docs/re-notes.md).

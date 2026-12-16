@@ -11,7 +11,7 @@ zig-out/
 app/out/
 app/debug.keystore
 
-# Generated firmware images and dumps (build.py, pack.py, tools/rescue_stub.py, tools/dump_rom.py)
+# Generated firmware images and dumps (pack.py, tools/instrument.py, tools/rescue_stub.py, tools/dump_rom.py)
 firmware/out/
 
 # 8BitDo's official firmware and what tools/prepare.py derives from it: not redistributed.
