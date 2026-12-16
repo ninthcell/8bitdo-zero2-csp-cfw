@@ -140,3 +140,7 @@ Holding L+R again for a second switches the app link off (one white blink). It a
 Key maps edited in the app survive a firmware update. If `keymap.json` changes the default of that key map, though, the new default wins (whichever was changed last).
 
 How the firmware works, power saving, the app protocol and debugging are described in [firmware/README.md](firmware/README.md); the reverse-engineering notes on the chip are in [firmware/docs/re-notes.md](firmware/docs/re-notes.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). `firmware/vendor/cryptdo8.py` is a third-party file under its own MIT license (copyright AeroModes, notice in the file). 8BitDo's firmware is not part of this repository and not covered by this license: each user supplies their own copy, and `firmware/tools/prepare.py` derives the Bluetooth blobs from it.
