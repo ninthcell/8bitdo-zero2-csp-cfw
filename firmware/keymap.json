@@ -1,0 +1,87 @@
+{
+  "_comment": [
+    "Key maps of the Zig firmware for the 8BitDo Zero 2 (Yichip hardware, USB PID 0x9018).",
+    "The pad starts with the key map it used last. Holding a key map's 'boot' button while turning the",
+    "pad on with START selects that key map; 'led' is the colour it blinks while connecting",
+    "(green, blue, cyan, yellow, magenta, white; red is kept for charging and power-off).",
+    "These are the firmware's built-in defaults. Up to 4 key maps with up to 2 layers each; labels are",
+    "at most 23 bytes of UTF-8. Key maps edited in the companion app are stored on the pad and replace",
+    "a default until the default itself is changed here.",
+    "Each button sends a modifier combination plus up to 4 keys while it is held.",
+    "'layers' (optional): while a layer's 'shift' button is held, the other buttons send that layer's keys.",
+    "A shift button sends nothing itself. The layer is fixed when a button goes down, so releasing the",
+    "shift button first does not change a key that is still held. Two shift buttons together: nothing.",
+    "The stock-based firmware (build.py) uses only the first key map's base buttons, one modifier each.",
+    "csp: Clip Studio Paint factory shortcuts, so nothing has to be set up in CSP except X: CSP has no",
+    "factory shortcut for View > Rotate/Invert > Flip Horizontal, so F is assigned to it once.",
+    "reader: page turning with the arrow keys; L/R send Page Up/Down for apps that want those.",
+    "Key names: A-Z, 0-9, F1-F12, MINUS, EQUAL, LBRACKET, RBRACKET, BACKSLASH, SEMICOLON, QUOTE, GRAVE,",
+    "COMMA, PERIOD, SLASH, SPACE, TAB, ENTER, ESC, BACKSPACE, DELETE, UP, DOWN, LEFT, RIGHT, PAGE_UP,",
+    "PAGE_DOWN, HOME, END, VOLUME_UP, VOLUME_DOWN, MUTE, KP_PLUS, KP_MINUS, KP_0-KP_9, CTRL, SHIFT, ALT,",
+    "GUI, or a raw usage like 0x2F."
+  ],
+  "keymaps": [
+    {
+      "name": "csp", "label": "Clip Studio Paint", "boot": "A", "led": "green",
+      "buttons": {
+        "B":      {"keys": ["CTRL", "Z"], "label": "실행 취소"},
+        "Y":      {"keys": ["CTRL", "Y"], "label": "다시 실행"},
+        "X":      {"keys": ["F"], "label": "좌우 반전 (CSP에서 F를 [표시 > 회전/반전 > 좌우 반전]에 지정해야 함)"},
+        "A":      {"keys": ["ALT"], "label": "누르는 동안 스포이트"},
+        "UP":     {"keys": ["CTRL", "KP_PLUS"], "label": "줌 인"},
+        "DOWN":   {"keys": ["CTRL", "KP_MINUS"], "label": "줌 아웃"},
+        "LEFT":   {"keys": ["LBRACKET"], "label": "브러시 크기 한 단계 작게"},
+        "RIGHT":  {"keys": ["RBRACKET"], "label": "브러시 크기 한 단계 크게"},
+        "SELECT": {"keys": ["X"], "label": "메인 컬러 <-> 서브 컬러"},
+        "START":  {"keys": ["CTRL", "0"], "label": "전체 표시"}
+      },
+      "layers": [
+        {
+          "shift": "L", "label": "도구, 레이어",
+          "buttons": {
+            "B":      {"keys": ["E"], "label": "지우개 도구"},
+            "Y":      {"keys": ["P"], "label": "펜 도구"},
+            "X":      {"keys": ["M"], "label": "선택 도구"},
+            "A":      {"keys": ["SHIFT"], "label": "누르는 동안 직선"},
+            "UP":     {"keys": ["ALT", "RBRACKET"], "label": "위 레이어 선택"},
+            "DOWN":   {"keys": ["ALT", "LBRACKET"], "label": "아래 레이어 선택"},
+            "LEFT":   {"keys": ["CTRL", "LBRACKET"], "label": "불투명도 낮춤"},
+            "RIGHT":  {"keys": ["CTRL", "RBRACKET"], "label": "불투명도 높임"},
+            "SELECT": {"keys": ["CTRL", "SHIFT", "N"], "label": "새 레이어"},
+            "START":  {"keys": ["CTRL", "S"], "label": "저장"}
+          }
+        },
+        {
+          "shift": "R", "label": "선택 영역",
+          "buttons": {
+            "B":      {"keys": ["DELETE"], "label": "지우기"},
+            "Y":      {"keys": ["ALT", "DELETE"], "label": "채우기"},
+            "X":      {"keys": ["CTRL", "D"], "label": "선택 해제"},
+            "A":      {"keys": ["CTRL", "SHIFT"], "label": "누르는 동안 캔버스를 찍어 레이어 선택"},
+            "UP":     {"keys": ["CTRL", "ALT", "G"], "label": "아래 레이어에 클리핑"},
+            "DOWN":   {"keys": ["CTRL", "E"], "label": "아래 레이어와 병합"},
+            "LEFT":   {"keys": ["COMMA"], "label": "이전 보조 도구"},
+            "RIGHT":  {"keys": ["PERIOD"], "label": "다음 보조 도구"},
+            "SELECT": {"keys": ["CTRL", "C"], "label": "복사"},
+            "START":  {"keys": ["CTRL", "V"], "label": "붙여넣기"}
+          }
+        }
+      ]
+    },
+    {
+      "name": "reader", "label": "전자책 (리디)", "boot": "B", "led": "blue",
+      "buttons": {
+        "RIGHT":  {"keys": ["RIGHT"], "label": "다음 페이지"},
+        "A":      {"keys": ["RIGHT"], "label": "다음 페이지"},
+        "B":      {"keys": ["RIGHT"], "label": "다음 페이지"},
+        "LEFT":   {"keys": ["LEFT"], "label": "이전 페이지"},
+        "Y":      {"keys": ["LEFT"], "label": "이전 페이지"},
+        "X":      {"keys": ["LEFT"], "label": "이전 페이지"},
+        "DOWN":   {"keys": ["DOWN"], "label": "아래로 (스크롤 보기)"},
+        "UP":     {"keys": ["UP"], "label": "위로 (스크롤 보기)"},
+        "R":      {"keys": ["PAGE_DOWN"], "label": "다음 페이지 (Page Down을 쓰는 앱용)"},
+        "L":      {"keys": ["PAGE_UP"], "label": "이전 페이지 (Page Up을 쓰는 앱용)"}
+      }
+    }
+  ]
+}

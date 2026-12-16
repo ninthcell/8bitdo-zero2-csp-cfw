@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Zig build
+.zig-cache/
+zig-out/
+
+# Android app build and local signing key (app/.gitignore has the same)
+app/out/
+app/debug.keystore
+
+# Generated firmware images and dumps (build.py, pack.py, tools/rescue_stub.py, tools/dump_rom.py)
+firmware/out/
+
+# 8BitDo's official firmware and what tools/prepare.py derives from it: not redistributed.
+# Each user supplies firmware/official/zero2_v108.dat.
+firmware/official/*
+!firmware/official/README.md
+firmware/zigfw/src/blobs/
+
+# Dumps of this particular pad: flash backups, and packet captures that contain its link keys
+firmware/backup/
+firmware/docs/logs/
+
+# Attachments fetched by the task tools
+.vikunja-attachments/
